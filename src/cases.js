@@ -1533,13 +1533,14 @@ function pathProgress(pk, hist, name) {
 
 /* ---------- Revisión externa (v1.28): lotes de casos para los compañeros que revisan antes de la 2.0 ----------
    v1.36: un lote por revisor, variado y pensado para su perfil (más de la mitad en su terreno, el resto de otros bloques).
-   Entre los cinco, 60 casos distintos sin repetir. */
+   Entre los cinco, 60 casos distintos sin repetir. v1.38: lote F (urgencias y paciente crítico), 12 casos nuevos: 72 distintos entre los seis. */
 const LOTS = {
   A: { t: 'Variado: las islas y las decisiones médicas', k: ['scaGomera', 'ictusHierro', 'hdaPalma', 'meningococoGomera', 'politraumaFrio', 'hapeTeide', 'pcrFv', 'viaDificil', 'faPreexcitada', 'fracaso', 'hpp', 'organofosf'] },
   B: { t: 'Variado: HEMS, traslados y coordinación', k: ['movil', 'extubVuelo', 'vmniVuelo', 'septicoFerry', 'bavHierro', 'bronquiolitisHierro', 'trasladoNeo', 'buceoDci', 'hemCerebral', 'scasest', 'fvMonitorizada', 'ptxAltitud'] },
   C: { t: 'Variado: trauma, hemorragia y entornos hostiles', k: ['amputacion', 'heridaSoplante', 'pcrTamp', 'isrHemorragico', 'quemado', 'shockNeuro', 'cianuro', 'golpeCalor', 'politraumaPed', 'fvRefractaria', 'tvPulso', 'epocAsinc'] },
   D: { t: 'Variado: paciente crítico y perfusiones', k: ['despierta', 'dopeTraslado', 'scaShock', 'sepsisUrin', 'eapIntolerante', 'hiperK', 'estatus', 'rceInestable', 'verapamilo', 'lactanteIntubado', 'cadPed', 'eclampsia'] },
-  E: { t: 'Variado: pediatría y neonatal', k: ['isrPediatrica', 'anafPed', 'deshidratacion', 'ahogPiscina', 'fallot', 'rnApnea', 'distociaHombros', 'pcrPedFv', 'ptxSdra', 'neumoVmni', 'tsvInestable', 'co'] }
+  E: { t: 'Variado: pediatría y neonatal', k: ['isrPediatrica', 'anafPed', 'deshidratacion', 'ahogPiscina', 'fallot', 'rnApnea', 'distociaHombros', 'pcrPedFv', 'ptxSdra', 'neumoVmni', 'tsvInestable', 'co'] },
+  F: { t: 'Variado: urgencias y paciente crítico', k: ['isrSeptico', 'sdraPermisiva', 'tepIntubado', 'sepsisIC', 'crisisSuprarrenal', 'cadAdulto', 'triciclicos', 'asmaAdulto', 'faRapida', 'ictusIsq', 'taponamiento', 'pcrOpi'] } // v1.38: Andrea (urgencias y UCI)
 };
 root.SIM_CASES = CASES;
 root.SIM_GROUPS = GROUPS;

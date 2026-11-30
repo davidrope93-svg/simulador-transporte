@@ -553,11 +553,12 @@ console.log('— Debrief comparado (v1.27): el bot de referencia del validador j
 
 console.log('— Revisión externa (v1.28): lotes para los compañeros y consolidado de valoraciones');
 { const L = global.SIM_LOTS, ks = Object.values(L).flatMap(l => l.k);
-  check('Cinco lotes de revisión (A–E), uno por revisor, de 12 casos cada uno', Object.keys(L).join('') === 'ABCDE' && Object.values(L).every(l => l.k.length === 12) ? 1 : 0, 1, 1);
+  check('Seis lotes de revisión (A–F), uno por revisor, de 12 casos cada uno (v1.38: F)', Object.keys(L).join('') === 'ABCDEF' && Object.values(L).every(l => l.k.length === 12) ? 1 : 0, 1, 1);
   check('Casos de los lotes: existen, son originales (no variantes), tienen solución y no se repiten', ks.filter(k => !CASES[k] || CASES[k].vbase || !global.SIM_SOL[k]).length + (ks.length - new Set(ks).size), 0, 0);
   check('Los lotes cubren al menos 12 de los grupos de casos', new Set(ks.map(k => CASES[k].lvl)).size, 12, 30);
   const ng = l => new Set(l.k.map(k => CASES[k].lvl)).size;
-  check('Lotes variados (v1.36): cada lote toca al menos 8 grupos de casos', Object.values(L).filter(l => ng(l) >= 8).length, 5, 5);
+  check('Lotes variados (v1.36): cada lote toca al menos 8 grupos de casos', Object.values(L).filter(l => ng(l) >= 8).length, 6, 6);
+  check('Lote F (v1.38): más de la mitad de urgencias y paciente crítico (vía aérea, VMI, shock, metabólico, tóxicos, VMNI)', L.F.k.filter(k => ['Vía aérea', 'VMI · SVA', 'Shock', 'Metabólico y ambiental', 'Oxigenoterapia e intoxicaciones', 'VMNI'].includes(CASES[k].lvl)).length, 7, 12);
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'library.js'), 'utf8');
   check('Revisión: valoración por caso, exportación, resumen, importación del coordinador y enlace #revision=', ['rvSaveBtn', 'rvExport', 'rvCopy', 'rvInFile', 'rvInCsv', '#revision=', 'rvPlay', 'tourAfter'].every(x => src.includes(x)) ? 1 : 0, 1, 1); }
 
@@ -596,6 +597,7 @@ console.log('— Inicio y debrief resumido (v1.33): pantalla de entrada y «lo q
   check('Dominio propio (v1.35): CNAME svatrainer.es y la cuenta enlaza a svatrainer.es y ecgenruta.es', R('CNAME').trim() === 'svatrainer.es' && /url: 'https:\/\/svatrainer\.es\/'/.test(R('src/cuenta.js')) && /url: 'https:\/\/ecgenruta\.es\/'/.test(R('src/cuenta.js')) && !/github\.io/.test(R('src/cuenta.js')) ? 1 : 0, 1, 1);
   { const CP = '© 2026 David Rodríguez Pérez. Todos los derechos reservados.', ED = 'Herramienta de formación. No destinada al uso asistencial.', foot = (TM.match(/<footer>[\s\S]*?<\/footer>/) || [''])[0];
     check('Derechos de autor (v1.37): aviso y uso docente al final del inicio y al pie de la página, nunca en el monitor ni en los mandos; sin ® ni «registrado»', H.includes(`<p class="small hm-copy">${CP}<br>${ED}</p>`) && foot.includes(CP) && foot.includes(ED) && (TM.match(/© 2026 David Rodríguez Pérez/g) || []).length === 1 && !/®|marca registrada|registrad[oa] |patentad/i.test(H + foot) ? 1 : 0, 1, 1);
+    check('Derechos de autor (v1.38): el pie ya no invita a editar el código en GitHub; remite a «Mis casos» de la app', !/github\.com|editables en/i.test(foot) && /en «Mis casos»/.test(foot) && /id="edBtn">Mis casos</.test(TM) ? 1 : 0, 1, 1);
     check('Derechos de autor (v1.37): LICENSE con todos los derechos reservados y README que lo enlaza al final', /^Copyright \(c\) 2026 David Rodríguez Pérez\. Todos los derechos reservados\.\n/.test(R('LICENSE')) && /No se concede ninguna licencia/.test(R('LICENSE')) && /© 2026 David Rodríguez Pérez\. Todos los derechos reservados\. Ver \[LICENSE\]\(LICENSE\)\.\s*$/.test(R('README.md')) ? 1 : 0, 1, 1); }
   check('Tiempo en objetivo: se registra si se va por encima o por debajo del rango', /track\.t\[key\]\.hi \+= dtc; else track\.t\[key\]\.lo \+= dtc;/.test(U) ? 1 : 0, 1, 1); }
 
