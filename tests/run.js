@@ -601,6 +601,8 @@ console.log('— Inicio y debrief resumido (v1.33): pantalla de entrada y «lo q
     check('Derechos de autor (v1.37): LICENSE con todos los derechos reservados y README que lo enlaza al final', /^Copyright \(c\) 2026 David Rodríguez Pérez\. Todos los derechos reservados\.\n/.test(R('LICENSE')) && /No se concede ninguna licencia/.test(R('LICENSE')) && /© 2026 David Rodríguez Pérez\. Todos los derechos reservados\. Ver \[LICENSE\]\(LICENSE\)\.\s*$/.test(R('README.md')) ? 1 : 0, 1, 1); }
   check('Tiempo en objetivo: se registra si se va por encima o por debajo del rango', /track\.t\[key\]\.hi \+= dtc; else track\.t\[key\]\.lo \+= dtc;/.test(U) ? 1 : 0, 1, 1); }
 
+require('./v2')(check, VMI); // v1.39+: cronómetro, colores y búsqueda, aparatos y bomba de perfusión
+
 console.log('— Instalable y sin conexión (v1.3): manifiesto, iconos y service worker');
 { const fs = require('fs'), path = require('path'), R = f => path.join(__dirname, '..', f);
   const man = JSON.parse(fs.readFileSync(R('manifest.webmanifest'), 'utf8'));

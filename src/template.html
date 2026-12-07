@@ -58,6 +58,21 @@ select{background:var(--surface);border:1px solid var(--line);border-radius:8px;
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .clock{font-family:var(--mono);font-size:.82rem;padding:7px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);white-space:nowrap}
 .toolbar>*{min-width:0}
+/* v1.39: cronómetro grande del caso, fijo arriba, con la pausa y la velocidad */
+.crono{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 14px;padding:8px 14px;border-radius:12px;background:#0d1d27;color:#e8f1f5;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.crono-t{display:flex;flex-direction:column;line-height:1;min-width:0}
+.crono-lab{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:#8fb0c0}
+.crono-v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:clamp(2rem,5vw,2.9rem);font-weight:700;letter-spacing:.02em;color:#fff}
+.crono.paused .crono-v{color:#ffb340;animation:cronoBlink 1.2s steps(2,start) infinite}
+@keyframes cronoBlink{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.crono.paused .crono-v{animation:none}}
+.crono-p{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #2f4a5a;background:#163242;color:#fff;font-weight:700;cursor:pointer;font-size:.95rem}
+.crono-p[aria-pressed="true"]{background:#ffb340;border-color:#ffb340;color:#1d1300}
+.crono-seg{background:#163242;border-color:#2f4a5a}
+.crono-seg button{color:#cfe0e8;border-right-color:#2f4a5a;min-height:44px;min-width:46px;font-size:.95rem;font-weight:700}
+.crono-seg button[aria-pressed="true"]{background:#fff;color:#0d1d27}
+.crono-h{font-size:.8rem;color:#8fb0c0}
+@media (max-width:640px){.crono{gap:6px 8px;padding:6px 10px}.crono-h{display:none}.crono-seg button{min-width:38px;padding:6px 6px}.crono-p{padding:0 10px}}
 
 /* caso */
 .case{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
@@ -83,7 +98,17 @@ select{background:var(--surface);border:1px solid var(--line);border-radius:8px;
 /* ventilador: carcasa del equipo (color fijo, como un objeto real) con pantalla oscura, teclas y mandos giratorios */
 .vent{--hous:#d7dde1;--hous2:#c3cbd0;--hous-ink:#1b262d;--hous-mut:#4b5a63;--key:#1d252b;--key-ink:#e8eff3;--led:#ffd23f;
   background:linear-gradient(180deg,var(--hous),var(--hous2));color:var(--hous-ink);border-radius:20px;border:1px solid rgba(0,0,0,.35);box-shadow:0 12px 30px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.35);padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.vent.medumat{--hous:#3a4045;--hous2:#2b3034;--hous-ink:#eef2f4;--hous-mut:#a6b2ba}
+/* v1.39: cada ventilador con su carcasa (dibujada desde cero, sin marcas): el de turbina táctil, blanco con teclas claras y rueda blanca; el neumático, gris claro con marco de goma, tres mandos negros bajo la pantalla y franja lateral roja */
+.vent:not(.medumat):not(.t1){--hous:#f7f8f9;--hous2:#e3e8eb;--hous-ink:#1b262d;--hous-mut:#55636c}
+.vent:not(.medumat):not(.t1) .vscreen{border:8px solid #11161a;border-radius:16px}
+.vent:not(.medumat):not(.t1) .vbtn{background:linear-gradient(180deg,#eef3f7,#cfdae2);border-color:#9fb0bc;color:#14222b;border-radius:12px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.vent:not(.medumat):not(.t1) .vbtn[aria-pressed="true"]{color:#0b5cb5;border-color:#0b5cb5}
+.vent:not(.medumat):not(.t1) .dring{background:radial-gradient(circle at 38% 32%,#ffffff,#e6eaed 55%,#c2cad0);border-color:#aab4bb;box-shadow:0 6px 14px rgba(0,0,0,.22),inset 0 0 0 7px rgba(0,0,0,.03)}
+.vent:not(.medumat):not(.t1) .dpress{background:radial-gradient(circle at 40% 35%,#ffffff,#d5dce1);color:#1b262d;border-color:#9aa5ad}
+.vent.medumat{--hous:#d3d8dc;--hous2:#b8c0c5;--hous-ink:#1b262d;--hous-mut:#4b5a63;box-shadow:0 12px 30px rgba(0,0,0,.25),inset -14px 0 0 #c62828,inset 0 1px 0 rgba(255,255,255,.35);padding-right:26px}
+.vent.medumat .vscreen{border:10px solid #22272b;border-radius:14px}
+.vent.medumat .vbtn{border-radius:999px;text-align:center;padding-left:24px;background:linear-gradient(180deg,#f4f6f7,#cfd6db);color:#1b262d;border-color:#8e9aa2}
+.vent.medumat .dring{background:radial-gradient(circle at 35% 30%,#4a5258,#15191c 62%,#07090a)}
 .vent.t1{--hous:#c9d0d5;--hous2:#aab4ba;--hous-ink:#162229;--hous-mut:#43525b}
 .vplate{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between;padding:0 4px}
 .vplate b{font-family:var(--display);font-size:1.12rem;letter-spacing:.05em}
@@ -191,8 +216,66 @@ details.lim>summary{cursor:pointer;font-family:var(--mono);font-size:.7rem;lette
 .dpress{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;border:1px solid #06090b;background:radial-gradient(circle at 40% 35%,#3c464e,#1a2025);color:var(--key-ink);font-family:var(--mono);font-size:.7rem;font-weight:700;cursor:pointer}
 .dval{font-family:var(--mono);font-size:.72rem;color:var(--hous-ink);text-align:center;min-height:2.4em}
 /* monitor-desfibrilador */
-.zoll{background:var(--z-bg);color:var(--z-pni);border-radius:14px;border:1px solid #000;box-shadow:0 0 0 5px #2a2f33 inset,0 8px 24px rgba(0,0,0,.25);padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
-.zoll.corpuls{--z-bg:#071017;--z-ecg:#5dff8f;--z-spo:#56b4ff;--z-co2:#ffe27a;--z-mut:#8095a3;--z-line:#18303d;box-shadow:0 0 0 5px #1d3a4a inset,0 8px 24px rgba(0,0,0,.25)}
+/* v1.39: el monitor-desfibrilador como un equipo: carcasa, pantalla y teclas físicas numeradas (dibujado desde cero, sin marcas) */
+.zoll{--hz:#dde2e6;--hz-ink:#1b262d;--hz-mut:#4d5a63;--hz-frame:#2456a8;background:var(--hz);color:var(--hz-ink);border-radius:20px;border:10px solid var(--hz-frame);border-top-width:7px;box-shadow:0 10px 26px rgba(0,0,0,.28);padding:10px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.zhead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px}
+.zhead b{font-family:var(--display);letter-spacing:.05em;font-size:.95rem;color:var(--hz-mut)}
+.zpow{width:10px;height:10px;border-radius:50%;background:#3fd06b;box-shadow:0 0 6px #3fd06b}
+.zbody{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start}
+.zsoft{display:flex;flex-direction:column;gap:9px;padding-top:14px}
+.zsoft i{display:block;height:22px;border-radius:5px;background:linear-gradient(180deg,#f4f6f7,#c9d0d5);border:1px solid #9aa5ad}
+.zscr{background:var(--z-bg);color:var(--z-pni);border-radius:10px;border:6px solid #15191c;padding:8px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.zmode{font-family:var(--mono);font-size:.7rem;font-weight:700;color:var(--z-mut);letter-spacing:.06em;text-transform:uppercase}
+.zpanel{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:20px 12px;padding:16px 4px 4px}
+.zk{position:relative;min-height:46px;border-radius:10px;padding:6px 12px;cursor:pointer;font-weight:700;font-size:.8rem;letter-spacing:.03em;text-transform:uppercase;border:1px solid #b2984a;background:linear-gradient(180deg,#f6e8b9,#e3cc85);color:#3a2b00;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.zk:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.zk:disabled{opacity:.45;cursor:not-allowed}
+.zk[aria-pressed="true"]{outline:3px solid #ffb340;outline-offset:1px}
+.zoll:not(.corpuls) .zk[data-na]::before,.zoll.corpuls .zk[data-nb]::before{position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:1rem;font-weight:800;color:#d32f2f;text-transform:none}
+.zoll:not(.corpuls) .zk[data-na]::before{content:attr(data-na)}
+.zoll.corpuls .zk[data-nb]::before{content:attr(data-nb)}
+.zk-en{display:flex;align-items:center;gap:4px;padding:3px 4px;cursor:default}
+.zke{width:34px;height:38px;border:0;border-radius:8px;background:rgba(0,0,0,.08);color:#7a1a10;font-size:1rem;cursor:pointer}
+.zke:disabled{opacity:.35;cursor:not-allowed}
+.zkj{display:flex;flex-direction:column;align-items:center;line-height:1.05;min-width:56px}
+.zkj small{font-size:.58rem;letter-spacing:.08em}
+.zkj b{font-family:var(--mono);font-size:.95rem;white-space:nowrap}
+.zk-sh{width:70px;height:70px;border-radius:50%;padding:0;background:radial-gradient(circle at 40% 35%,#ff9a52,#ea5a12 70%);border:3px solid #fff3e8;color:#fff;font-size:.62rem;box-shadow:0 0 0 2px #c24a0c,0 4px 0 rgba(0,0,0,.25)}
+.zk-sh::after{content:"⚡";display:block;font-size:1.3rem;line-height:1}
+.zk-sh.ready{animation:shockReady 1s ease-in-out infinite}
+@keyframes shockReady{50%{box-shadow:0 0 0 2px #c24a0c,0 0 18px 6px rgba(255,120,40,.85)}}
+@media (prefers-reduced-motion:reduce){.zk-sh.ready{animation:none;box-shadow:0 0 0 2px #c24a0c,0 0 14px 4px rgba(255,120,40,.85)}}
+.zk-sm{background:linear-gradient(180deg,#f4f6f7,#cfd6db);border-color:#97a2aa;color:#1b262d;min-height:40px;font-size:.72rem}
+.zk-pace{border-radius:999px;box-shadow:0 0 0 3px #2e9d5a,0 3px 0 rgba(0,0,0,.25)}
+.zoll:not(.corpuls) .zk-mode{display:none}
+.zmenu{display:flex;flex-direction:column;gap:7px;border-top:1px solid #b8c1c7;padding-top:8px}
+.zmenu .zh{color:var(--hz-mut)}
+.zmenu .zbtn,.zmenu .zsel{background:#fff;border-color:#a9b3ba;color:var(--hz-ink)}
+.zmenu .zbtn[aria-pressed="true"]{border-color:var(--hz-ink);background:#eef2f4}
+.zmenu .zrow{color:var(--hz-mut)}
+.zoll .zmsg{font-weight:700}
+/* desfibrilador B: modular, parachoques negro, teclas en un bloque a la derecha y pantalla clara */
+.zoll.corpuls{--hz:#e6e8ea;--hz-frame:#25292d;--z-bg:#e9f1f5;--z-ecg:#007a37;--z-spo:#0b5cb5;--z-co2:#8a5d00;--z-pni:#14222b;--z-mut:#4c6370;--z-line:#bccdd7;--z-mk:#14222b;border-radius:26px;border-width:12px}
+.zoll.corpuls .zbody{grid-template-columns:minmax(0,1fr) 140px}
+.zoll.corpuls .zsoft{display:none}
+.zoll.corpuls .zscr{border-color:#3b4247}
+.zoll.corpuls .zn{background:#fff;border-color:#d4e0e7}
+.zoll.corpuls .zal{background:#d6e3ea;color:#36505e}
+.zoll.corpuls .zmsg,.zoll.corpuls .zcpr{color:#a24a00}
+.zoll.corpuls .zpanel{grid-column:auto;display:grid;grid-template-columns:1fr 1fr;gap:16px 6px;padding:18px 6px 10px 14px;background:#b9c1c7;border-radius:14px;align-content:start}
+.zoll.corpuls .zk{font-size:.6rem;padding:6px 2px;min-height:40px;background:linear-gradient(180deg,#3a4248,#22282c);border-color:#0f1214;color:#f2f5f7}
+.zoll.corpuls .zk-red{background:linear-gradient(180deg,#e04848,#b71c1c);border-color:#7f1010;color:#fff}
+.zoll.corpuls .zk[data-nb]::before{top:50%;left:-11px;transform:translateY(-50%);font-size:.85rem}
+.zoll.corpuls #zkAed{order:1}.zoll.corpuls #zkMan{order:2}.zoll.corpuls #zAnalyze{order:3}.zoll.corpuls #zCharge{order:4}
+.zoll.corpuls .zk-sh{order:5;grid-column:1/-1;justify-self:center;width:74px;height:74px;background:radial-gradient(circle at 40% 35%,#ff6b6b,#d32f2f 70%);border-color:#fff;box-shadow:0 0 0 2px #8f1414,0 4px 0 rgba(0,0,0,.25)}
+.zoll.corpuls .zk-sh::after{content:"♥⚡";font-size:1.05rem}
+.zoll.corpuls .zk-en{order:6;grid-column:1/-1;justify-self:center;width:104px;height:104px;border-radius:50%;padding:0;justify-content:space-between;background:radial-gradient(circle at 40% 35%,#ffffff,#d9dee2 70%);border:2px solid #9aa4ab;color:#1b262d}
+.zoll.corpuls .zk-en .zke{background:transparent;width:24px;color:#1b262d}
+.zoll.corpuls .zkj{min-width:44px}.zoll.corpuls .zkj b{font-size:.8rem;white-space:nowrap}.zoll.corpuls .znum{grid-template-columns:minmax(0,1fr)}
+.zoll.corpuls .zk-en .zke:first-child::after{content:""}
+.zoll.corpuls #zSync{order:7}.zoll.corpuls #zkPace{order:8}
+.zoll.corpuls .zk-sm{background:linear-gradient(180deg,#59626a,#3a4248);color:#fff;border-color:#20262a}
+@media (max-width:760px){.zoll.corpuls .zbody{grid-template-columns:minmax(0,1fr)}.zoll.corpuls .zpanel{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .zbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .zbar b{font-family:var(--display);letter-spacing:.05em;font-size:1rem}
 .zal{font-family:var(--mono);font-size:.72rem;font-weight:600;padding:3px 8px;border-radius:5px;background:#11181c;color:var(--z-mut)}
@@ -234,6 +317,53 @@ details.dg .abtns{margin-top:6px}
 .agroup{display:flex;flex-direction:column;gap:6px}
 .abtns{display:flex;flex-wrap:wrap;gap:6px}
 .abtns .btn{font-size:.84rem;padding:6px 10px}
+/* v1.39: código de colores (el de las tarjetas del Chuletario) y buscador que abre los grupos */
+.actq{position:relative;margin:2px 0 4px}
+.actq input{width:100%;min-height:44px;font-size:1rem;padding:8px 40px 8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface2)}
+.actq input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.actqx{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:1.3rem;color:var(--muted);cursor:pointer;width:34px;height:34px}
+.actqn{margin:0 0 4px;font-size:.78rem;color:var(--muted);min-height:0}
+.actqn:empty{display:none}
+.legend-c{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.lchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 10px 4px 6px;font-size:.76rem;font-weight:600;cursor:pointer;min-height:30px}
+.lchip::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--gc)}
+.cat>.flabel,details.cat>summary{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:700;padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--gc) 10%,transparent);border-left:5px solid var(--gc);cursor:pointer;list-style:none;min-height:34px}
+details.cat>summary::-webkit-details-marker{display:none}
+.cat>.flabel::after,details.cat>summary::after{content:"▾";margin-left:auto;font-size:.9rem;color:var(--muted);transition:transform .15s}
+.cat.collapsed>.flabel::after,details.cat:not([open])>summary::after{transform:rotate(-90deg)}
+.cat.collapsed>:not(.flabel){display:none!important}
+.cat .abtns .btn{border-left:4px solid var(--gc)}
+.cat .range{border-left:4px solid var(--gc);padding-left:8px}
+.qhide{display:none!important}
+/* v1.39: bomba de perfusión de jeringa (dibujada desde cero, sin marcas): carcasa clara, pantalla negra y teclado turquesa */
+.pumphelp{margin:-4px 0 0;color:var(--muted)}
+.pumps{display:flex;flex-direction:column;gap:10px}
+.pump{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto auto;gap:6px 10px;align-items:center;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,#f2f4f5,#dde2e5);border:1px solid #b5bfc5;box-shadow:0 4px 0 #c3cbd0,0 6px 14px rgba(0,0,0,.12);color:#14222b}
+.pleds{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-start}
+.pleds i{width:22px;height:6px;border-radius:3px;background:#c9d0d4}
+.pump[data-state="run"] .pleds .g,.pump[data-state="near"] .pleds .g{background:#2fbf5b;box-shadow:0 0 6px #2fbf5b}
+.pump[data-state="near"] .pleds .y,.pump[data-state="pend"] .pleds .y,.pump[data-state="paused"] .pleds .y{background:#f2b33d;box-shadow:0 0 6px #f2b33d}
+.pump[data-state="alarm"] .pleds .r{background:#e53935;box-shadow:0 0 8px #e53935;animation:blink 1s steps(2) infinite}
+.plcd{background:#07090b;color:#f2f5f7;border-radius:8px;border:4px solid #2a3035;padding:7px 9px;display:flex;flex-direction:column;gap:1px;min-width:0;font-family:var(--mono)}
+.plcd .pl1{font-size:.78rem;color:#9fe6da;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plcd .pl2{font-size:1.05rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.pump[data-state="pend"] .pl2{color:#ffd23f;animation:blink 1s steps(2) infinite}
+.plcd .pl3,.plcd .pl4{font-size:.72rem;color:#c6d2d9}
+.pump[data-state="alarm"] .pl4{color:#ff6b5e;font-weight:700}
+.pump[data-state="near"] .pl4{color:#ffd23f}
+.plcd .pl5{font-size:.64rem;color:#7d8f99}
+.pkeys{display:grid;grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,30px);grid-template-areas:". up ." "left ok right" "c down .";gap:4px}
+.pkeys [data-pk="up"]{grid-area:up}.pkeys [data-pk="down"]{grid-area:down}.pkeys [data-pk="left"]{grid-area:left}.pkeys [data-pk="right"]{grid-area:right}.pkeys [data-pk="ok"]{grid-area:ok}.pkeys [data-pk="c"]{grid-area:c}
+.pkeys button,.pside button{border-radius:9px;border:1px solid #1d8a7c;background:linear-gradient(180deg,#5fd0c0,#2fae9c);color:#06322c;font-weight:800;cursor:pointer;font-size:.85rem;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.pkeys button:active,.pside button:active{transform:translateY(1px);box-shadow:none}
+.pkeys .pok{background:linear-gradient(180deg,#ffffff,#dfe7ea);border-color:#8fa3ad;color:#14222b}
+.pside{display:flex;flex-direction:column;gap:5px}
+.pside button{min-height:30px;padding:0 10px;font-size:.72rem}
+.pside .prun{background:linear-gradient(180deg,#5fd37b,#2e9d50);border-color:#1f7a3b;color:#05240f}
+.pside .pstop{background:linear-gradient(180deg,#ff7b6e,#d8443a);border-color:#9c2a22;color:#fff}
+.pside .psyr{background:linear-gradient(180deg,#ffe07a,#f2b33d);border-color:#b07d12;color:#3a2600}
+@media (max-width:420px){.pump{grid-template-columns:minmax(0,1fr) auto}.pside{grid-column:1/-1;flex-direction:row}.pside button{flex:1}}
+@media (prefers-reduced-motion:reduce){.pump[data-state="alarm"] .pleds .r,.pump[data-state="pend"] .pl2{animation:none}}
 .findings{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.88rem}
 .findings ul{margin:0;padding-left:18px}
 .range{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}
@@ -562,27 +692,31 @@ body.exam #tutBtn{display:none}
 <main>
   <header class="top">
     <div class="brand">
-      <span class="eyebrow">SVA Trainer · simulador docente para SVA terrestre y HEMS · v1.38</span>
+      <span class="eyebrow">SVA Trainer · simulador docente para SVA terrestre y HEMS · v1.39</span>
       <div class="brandrow"><button class="btn homebtn" id="homeBtn" hidden title="Pantalla de inicio: el caso queda en pausa">‹ Inicio</button><h1>Ventilación, monitor y RCP</h1></div>
     </div>
     <div class="toolbar">
       <div class="field"><label for="caseSel">Caso</label><div class="caserow"><select id="caseSel"></select><button class="btn" id="libBtn" title="Todos los casos con buscador, filtros y caso aleatorio">Biblioteca</button><button class="btn" id="pathBtn" title="Rutas de casos para residente, enfermería y HEMS, con progresión y nota">Itinerarios</button></div></div>
       <div class="field" id="phenoField" hidden><label for="phenoSel">Paciente</label><select id="phenoSel"></select></div>
       <div class="field" id="ifaceField" hidden><label for="ifaceSel">Interfaz</label><select id="ifaceSel"><option value="tube">Tubo endotraqueal</option><option value="mask">Mascarilla (VMNI)</option><option value="nasal">Alto flujo</option><option value="o2">Oxigenoterapia</option></select></div>
-      <div class="field" data-tabsec="case"><label for="ventSel">Ventilador</label><select id="ventSel"><option value="monnal">Monnal T60</option><option value="medumat">Medumat Standard²</option><option value="t1">Hamilton T1</option></select></div>
-      <div class="field" data-tabsec="case"><label for="monSel">Monitor</label><select id="monSel"><option value="zoll">ZOLL X Series</option><option value="corpuls">corpuls3</option></select></div>
-      <div class="field"><span class="flabel" id="speedLbl">Tiempo clínico</span><div class="seg" id="speedSeg" role="group" aria-labelledby="speedLbl"><button data-s="1">×1</button><button data-s="5">×5</button><button data-s="10" aria-pressed="true">×10</button><button data-s="20">×20</button></div></div>
+      <div class="field" data-tabsec="case"><label for="ventSel">Ventilador</label><select id="ventSel"><option value="monnal">Turbina táctil</option><option value="medumat">Neumático (tres mandos)</option><option value="t1">Turbina compacto</option></select></div>
+      <div class="field" data-tabsec="case"><label for="monSel">Monitor</label><select id="monSel"><option value="zoll">Desfibrilador A (azul)</option><option value="corpuls">Desfibrilador B (modular)</option></select></div>
       <button class="btn" id="soundBtn" aria-pressed="true" data-tabsec="case">Sonido</button>
       <button class="btn" id="qBtn" title="Buscar una acción, un fármaco o un mando (tecla /)">Buscar</button>
       <button class="btn" id="guideBtn">Guía</button>
       <button class="btn" id="acctBtn" hidden title="Tu cuenta de beta tester: progreso en la nube">Cuenta</button>
       <button class="btn" id="installBtn" hidden title="Instalar como app: icono propio y funciona sin conexión">Instalar app</button>
-      <button class="btn" id="pauseBtn" aria-pressed="false">Pausa</button>
       <button class="btn" id="resetBtn" data-tabsec="case">Reiniciar</button>
       <button class="btn primary" id="endBtn">Terminar caso</button>
-      <span class="clock" id="clock">00:00:00</span>
     </div>
   </header>
+
+  <div class="crono" id="crono" role="group" aria-label="Cronómetro del caso">
+    <div class="crono-t"><span class="crono-lab" id="speedLbl">Tiempo del paciente</span><span class="crono-v" id="clock" aria-live="off">00:00</span></div>
+    <button class="crono-p" id="pauseBtn" aria-pressed="false" title="Pausa y seguir (tecla P)">⏸ Pausa</button>
+    <div class="seg crono-seg" id="speedSeg" role="group" aria-labelledby="speedLbl" title="Velocidad (teclas + y −)"><button data-s="1">×1</button><button data-s="2">×2</button><button data-s="5">×5</button><button data-s="10" aria-pressed="true">×10</button><button data-s="20">×20</button></div>
+    <span class="crono-h" id="cronoHint">1 min de reloj = 10 min del paciente</span>
+  </div>
 
   <div class="top2" data-tabsec="case">
     <div class="inrow"><div class="seg" id="modeSeg" role="group" aria-label="Modo"><button data-x="0" aria-pressed="true">Práctica</button><button data-x="1" aria-pressed="false">Examen</button></div>
@@ -629,27 +763,45 @@ body.exam #tutBtn{display:none}
 
     <aside class="side">
       <section class="zoll" id="zoll" aria-label="Monitor-desfibrilador" data-tabsec="mon">
-        <div class="zbar"><b id="monName">Monitor</b><span class="zal" id="zal" role="status">Sin alarmas</span></div>
-        <canvas id="zcv" aria-label="ECG, pletismografía y capnografía" role="img"></canvas>
-        <div class="zcpr" id="zCpr" hidden></div>
-        <div class="znum">
-          <div class="zn hr" id="zHrBox"><span class="zl"><span>FC lpm</span><span>II</span></span><span class="zv" id="zHr">–</span><span class="zs" id="zRhy">derivación II</span></div>
-          <div class="zn sp" id="zSpBox"><span class="zl"><span>SpO₂ %</span><span id="zPi"></span></span><span class="zv" id="zSp">–</span><span class="zs" id="zSpT"></span></div>
-          <div class="zn co" id="zCoBox"><span class="zl"><span>EtCO₂ mmHg</span><span>capno</span></span><span class="zv" id="zEt">–</span><span class="zs" id="zRr">FR –</span></div>
-          <div class="zn pn" id="zPnBox"><span class="zl"><span>PNI mmHg</span><span id="zPnAge"></span></span><span class="zv" id="zPn">–/–</span><span class="zs" id="zPnM">media –</span></div>
+        <div class="zhead"><b id="monName">Monitor</b><span class="zpow" aria-hidden="true"></span></div>
+        <div class="zbody">
+          <div class="zsoft" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="zscr">
+            <div class="zbar"><span class="zmode" id="zModeTag">Manual</span><span class="zal" id="zal" role="status">Sin alarmas</span></div>
+            <canvas id="zcv" aria-label="ECG, pletismografía y capnografía" role="img"></canvas>
+            <div class="zcpr" id="zCpr" hidden></div>
+            <div class="znum">
+              <div class="zn hr" id="zHrBox"><span class="zl"><span>FC lpm</span><span>II</span></span><span class="zv" id="zHr">–</span><span class="zs" id="zRhy">derivación II</span></div>
+              <div class="zn sp" id="zSpBox"><span class="zl"><span>SpO₂ %</span><span id="zPi"></span></span><span class="zv" id="zSp">–</span><span class="zs" id="zSpT"></span></div>
+              <div class="zn co" id="zCoBox"><span class="zl"><span>EtCO₂ mmHg</span><span>capno</span></span><span class="zv" id="zEt">–</span><span class="zs" id="zRr">FR –</span></div>
+              <div class="zn pn" id="zPnBox"><span class="zl"><span>PNI mmHg</span><span id="zPnAge"></span></span><span class="zv" id="zPn">–/–</span><span class="zs" id="zPnM">media –</span></div>
+            </div>
+            <div class="zmsg" id="zMsg" aria-live="polite"></div>
+            <canvas id="spark" aria-label="Tendencia de SpO2 y EtCO2" role="img"></canvas>
+          </div>
+          <div class="zpanel" id="zPanel" role="group" aria-label="Teclas del desfibrilador">
+            <button class="zk zk-mode zk-red" id="zkAed" data-nb="1" aria-pressed="false">DEA</button>
+            <button class="zk zk-mode" id="zkMan" aria-pressed="true">Manual</button>
+            <button class="zk zk-an zk-red" id="zAnalyze" data-nb="2" title="Análisis del ritmo (modo DEA)">Analizar</button>
+            <div class="zk zk-en" data-na="1" role="group" aria-label="Energía"><button class="zke" id="zkDn" aria-label="Bajar la energía">▼</button><span class="zkj"><small>Energía</small><b id="zkJ">150 J</b></span><button class="zke" id="zkUp" aria-label="Subir la energía">▲</button></div>
+            <button class="zk zk-ch charge" id="zCharge" data-na="2">Cargar</button>
+            <button class="zk zk-sh shock" id="zShock" data-na="3" data-nb="3" disabled>Descarga</button>
+            <button class="zk zk-sm" id="zSync" aria-pressed="false">SINC</button>
+            <button class="zk zk-sm zk-pace" id="zkPace" aria-pressed="false">Marcapasos</button>
+          </div>
         </div>
-        <div class="zctl"><button class="zbtn" id="zPniBtn" aria-pressed="false">PNI ahora</button><label for="zAuto" class="zrow">Auto</label><select class="zsel" id="zAuto"></select><button class="zbtn" id="zSil" aria-pressed="false">Silenciar</button></div>
-        <div class="zsec"><span class="zh">Desfibrilador</span>
-          <div class="zctl"><select class="zsel" id="zMode" aria-label="Modo del desfibrilador"><option value="manual">Manual</option><option value="aed">DEA</option></select><select class="zsel" id="zJ" aria-label="Energía"></select><button class="zbtn" id="zSync" aria-pressed="false">SINC</button><button class="zbtn" id="zPads" aria-pressed="false" title="Cambio de vector en la FV refractaria">Parches AL</button><button class="zbtn" id="zAnalyze" hidden>Analizar</button><button class="zbtn charge" id="zCharge">Cargar</button><button class="zbtn shock" id="zShock" disabled>Descarga</button></div>
-          <div class="zmsg" id="zMsg" aria-live="polite"></div>
-        </div>
-        <div class="zsec"><span class="zh">Marcapasos transcutáneo</span>
+        <div class="zmenu">
+          <div class="zctl"><button class="zbtn" id="zPniBtn" aria-pressed="false">PNI ahora</button><label for="zAuto" class="zrow">Auto</label><select class="zsel" id="zAuto"></select><button class="zbtn" id="zSil" aria-pressed="false">Silenciar</button></div>
+          <div class="zsec"><span class="zh">Desfibrilador · menú</span>
+            <div class="zctl"><select class="zsel" id="zMode" aria-label="Modo del desfibrilador"><option value="manual">Manual</option><option value="aed">DEA</option></select><select class="zsel" id="zJ" aria-label="Energía"></select><button class="zbtn" id="zPads" aria-pressed="false" title="Cambio de vector en la FV refractaria">Parches AL</button></div>
+          </div>
+          <div class="zsec"><span class="zh">Marcapasos transcutáneo</span>
           <div class="zctl"><label class="zrow"><input type="checkbox" id="zPace"> Encendido</label><select class="zsel" id="zPaceMode" aria-label="Modo del marcapasos"></select><select class="zsel" id="zRate" aria-label="Frecuencia del marcapasos"></select><span class="zrow">lpm</span><select class="zsel" id="zmA" aria-label="Intensidad del marcapasos"></select><span class="zrow">mA</span></div>
         </div>
-        <div class="zsec"><span class="zh">Marcadores de evento</span>
+          <div class="zsec"><span class="zh">Marcadores de evento</span>
           <div class="zctl"><select class="zsel" id="zMark" aria-label="Marcador"><option>Adrenalina</option><option>Amiodarona</option><option>Intubación</option><option>Acceso IV / IO</option><option>Inicio de RCP</option><option>RCE</option><option>Sedación</option><option>Gasometría</option></select><button class="zbtn" id="zMarkBtn">Marcar</button></div>
         </div>
-        <canvas id="spark" aria-label="Tendencia de SpO2 y EtCO2" role="img"></canvas>
+        </div>
       </section>
 
       <section class="card" aria-labelledby="o2H" data-tabsec="act">
@@ -658,8 +810,17 @@ body.exam #tutBtn{display:none}
         <p class="small num" id="o2Txt">–</p>
       </section>
 
-      <section class="card" aria-labelledby="actH" data-tabsec="act">
+      <section class="card pumpc" id="pumpCard" aria-labelledby="pumpH" data-tabsec="act">
+        <div class="o2row"><h2 id="pumpH">Bomba de perfusión</h2><span class="chip" id="pumpPill">parada</span></div>
+        <p class="small pumphelp">◀ ▶ fármaco · ▲ ▼ dosis · OK confirma · ▶⏸ pausa · Stop libera el canal · Jeringa nueva</p>
+        <div class="pumps" id="pumps"></div>
+      </section>
+
+      <section class="card" id="actCard" aria-labelledby="actH" data-tabsec="act">
         <h2 id="actH">Acciones</h2>
+        <div class="actq"><input id="actQ" type="search" placeholder="Busca una acción o un fármaco…" autocomplete="off" aria-label="Buscar una acción o un fármaco" aria-describedby="actQn"><button class="actqx" id="actQx" aria-label="Borrar la búsqueda">×</button></div>
+        <p class="actqn" id="actQn" aria-live="polite"></p>
+        <div class="legend-c" id="actLegend" aria-label="Código de colores: toca uno para ir a su grupo"></div>
         <details class="pedkit" id="pedKit" hidden><summary>Cinta pediátrica</summary><div id="pedKitBody"></div></details>
         <div class="agroup"><span class="flabel">Vía aérea y soporte</span>
           <div class="abtns">
@@ -780,7 +941,7 @@ body.exam #tutBtn{display:none}
     </section>
   </div>
 
-  <footer>Simulador docente con un modelo unicompartimental (distensibilidad, resistencias, presión crítica de cierre, esfuerzo del paciente, fuga de mascarilla con compensación imperfecta, intercambio de gases con shunt y V/Q, farmacocinética simplificada, RCP y arritmias). Las pantallas siguen la lógica de manejo de tres ventiladores y dos monitores-desfibriladores de transporte (modos, nombres de mandos, unidades, rangos, teclas, puesta en marcha y alarmas) con diseño propio: no reproducen el aspecto ni el software de ningún fabricante, y los valores marcados como «supuesto» no están confirmados en la documentación pública. Dosis de referencia para adulto, calculadas con el peso del caso. Valores orientativos: no sustituyen al manual del equipo ni a los protocolos del servicio. Tus propios casos se crean y se editan dentro de la app, en «Mis casos».<p class="copy">© 2026 David Rodríguez Pérez. Todos los derechos reservados.<br>Herramienta de formación. No destinada al uso asistencial.</p></footer>
+  <footer>Simulador docente con un modelo unicompartimental (distensibilidad, resistencias, presión crítica de cierre, esfuerzo del paciente, fuga de mascarilla con compensación imperfecta, intercambio de gases con shunt y V/Q, farmacocinética simplificada, RCP y arritmias). Las pantallas siguen la lógica de manejo de tres ventiladores, dos monitores-desfibriladores y una bomba de perfusión de transporte (modos, nombres de mandos, unidades, rangos, teclas, puesta en marcha y alarmas). Los equipos están dibujados desde cero, sin marcas, logotipos ni el software de ningún fabricante: recuerdan la disposición de las teclas para que el manejo se parezca al real. Los valores marcados como «supuesto» no están confirmados en la documentación pública. Dosis de referencia para adulto, calculadas con el peso del caso. Valores orientativos: no sustituyen al manual del equipo ni a los protocolos del servicio. Tus propios casos se crean y se editan dentro de la app, en «Mis casos».<p class="copy">© 2026 David Rodríguez Pérez. Todos los derechos reservados.<br>Herramienta de formación. No destinada al uso asistencial.</p></footer>
 
   <div class="modal" id="debrief" hidden role="dialog" aria-modal="true" aria-labelledby="dbH">
     <div class="sheet dbsheet">
@@ -879,7 +1040,7 @@ body.exam #tutBtn{display:none}
         <div class="field"><label for="edTalla">Talla (cm)</label><input id="edTalla" inputmode="numeric"></div>
         <div class="field"><label for="edPeso">Peso (kg)</label><input id="edPeso" inputmode="decimal"></div>
         <div class="field"><label for="edIface">Al empezar</label><select id="edIface"><option value="tube">Intubado</option><option value="mask">VMNI</option><option value="nasal">Alto flujo</option><option value="o2">Oxigenoterapia</option></select></div>
-        <div class="field"><label for="edDev">Ventilador</label><select id="edDev"><option value="">El elegido</option><option value="monnal">Monnal T60</option><option value="medumat">Medumat Standard²</option><option value="t1">Hamilton T1</option></select></div>
+        <div class="field"><label for="edDev">Ventilador</label><select id="edDev"><option value="">El elegido</option><option value="monnal">Turbina táctil</option><option value="medumat">Neumático (tres mandos)</option><option value="t1">Turbina compacto</option></select></div>
         <div class="field"><label for="edSpeed">Velocidad</label><select id="edSpeed"><option value="">Según el grupo</option><option value="1">×1</option><option value="5">×5</option><option value="10">×10</option><option value="20">×20</option></select></div>
         <div class="field"><label for="edDur">Duración (min)</label><input id="edDur" inputmode="numeric" placeholder="sin límite"></div>
         <label class="small inrow"><input type="checkbox" id="edPed"> Pediátrico (dosis por peso)</label>
