@@ -243,7 +243,7 @@ function hostMsg(m) {
     case 'variant': if (CASES[m.k]) loadVariant(m.k, Number.isFinite(+m.seed) ? +m.seed : Math.floor(Math.random() * 1679616), true); break;
     case 'load': if (CASES[m.k]) { $('#caseSel').value = m.k; loadCase(m.k); } break;
     case 'pause': paused = !!m.v; setPauseBtn(); break;
-    case 'speed': if ([1, 5, 10, 20].includes(+m.v)) setSpeed(+m.v); break;
+    case 'speed': if (SIM_CRONO.SPEEDS.includes(+m.v)) setSpeed(+m.v); break;
     case 'exam': setExam(!!m.v); break;
     case 'end': if (!ended) { ended = true; showDebrief('Terminado por el instructor'); } break;
     case 'msg': { const t = String(m.txt || '').slice(0, 300); if (t) { toast('Instructor: ' + t); logIt('Instructor: ' + t); } break; }
@@ -306,7 +306,7 @@ function startInstructor() {
     <div class="ibar card"><div class="field"><label for="iCase">Caso</label><select id="iCase">${caseOpts}</select></div>
       <button class="btn primary" data-i="load">Cargar caso</button><button class="btn" data-i="var" title="La misma variante (mismo paciente y complicación) para los destinatarios">Variante</button><button class="btn" data-i="varEach" id="iVarEach" title="Una variante distinta para cada alumno" hidden>Variante distinta para cada uno</button>
       <button class="btn" data-i="pause" id="iPause">Pausa</button>
-      <div class="seg" id="iSpeed">${[1, 5, 10, 20].map(v => `<button data-s="${v}">×${v}</button>`).join('')}</div>
+      <div class="seg" id="iSpeed">${SIM_CRONO.SPEEDS.map(v => `<button data-s="${v}">×${v}</button>`).join('')}</div>
       <div class="seg" id="iExam"><button data-x="0">Práctica</button><button data-x="1">Examen</button></div><button class="btn" data-i="end">Terminar caso</button></div>
     <div class="igrid">
       <section class="card"><h2 id="iTitle">Sin datos</h2><p class="small" id="iSub">—</p><div class="ivit" id="iVit"></div><div class="targets" id="iTg"></div></section>

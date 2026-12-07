@@ -118,7 +118,7 @@ function qOpen() { if (INSTR) return; $('#qModal').hidden = false; $('#qIn').val
 const TOUR = [
   ['#caseCard', 'case', 'El caso', 'Qué le pasa al paciente y tus objetivos, que se ponen en verde cuando los cumples. Si te atascas, abajo está «Ver una solución posible».'],
   ['#caseSel', null, 'Elegir caso', 'Aquí cambias de caso. Están por grupos: VMI, VMNI, vía aérea, pediatría, trauma, parada…'],
-  ['#speedSeg', null, 'El reloj', '×1 es tiempo real; ×10 va diez veces más rápido para no esperar. En la parada se pone solo a ×1.'],
+  ['#crono', null, 'El cronómetro', 'El tiempo del paciente, siempre a la vista. ×1 es tiempo real; ×2, ×5, ×10 y ×20 aceleran todo (fisiología, fármacos y eventos) para no esperar. En la parada se pone solo a ×1. Tecla P: pausa; + y −: velocidad.'],
   ['#vent', 'vent', 'El respirador', 'Curvas arriba y valores medidos a la derecha. Debajo, los mandos. Cambias de equipo en «Ventilador», arriba.'],
   ['#knobs', 'vent', 'Cambiar un ajuste', 'Toca el parámetro, súbelo o bájalo con − y +, y pulsa «Confirmar». Si no confirmas en 20 s, el cambio se descarta, como en el equipo.'],
   ['#vkeys', 'vent', 'Teclas del equipo', 'O₂ al 100 %, pausas inspiratoria y espiratoria, silenciar, espera… Las mismas que tiene cada respirador.'],

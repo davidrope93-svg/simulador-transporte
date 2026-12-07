@@ -15,7 +15,7 @@ const SPEC = {
   trigE: { lab: 'Trig. E', u: '%', min: 5, max: 80, step: 5, d: 0 }, timax: { lab: 'Ti máx', u: 's', min: .5, max: 3, step: .1, d: 1 },
   pmax: { lab: 'P máx', u: 'cmH₂O', min: 10, max: 65, step: 1, d: 0, note: 'límite' },
   minvol: { lab: '%VM', u: '%', min: 25, max: 350, step: 5, d: 0 }, flow: { lab: 'Flujo', u: 'L/min', min: 2, max: 60, step: 1, d: 0 },
-  ie: { lab: 'I:E', u: '', min: .25, max: 4, list: [.25, 1 / 3, .5, 2 / 3, 1, 1.5, 2, 3, 4], d: 2 }, // relación I:E (Medumat); el motor la convierte en Ti
+  ie: { lab: 'I:E', u: '', min: .25, max: 4, list: [.25, 1 / 3, .5, 2 / 3, 1, 1.5, 2, 3, 4], d: 2 }, // relación I:E (ventilador neumático); el motor la convierte en Ti
   ph: { lab: 'PH', u: 'cmH₂O', min: 5, max: 60, step: 1, d: 0, note: 'presión alta absoluta' }
 };
 const PKEYS = { pinsp: 1, ps: 1, peep: 1, pmax: 1, ph: 1 };
@@ -34,7 +34,7 @@ const KEYS = {
 
 const DEVS = {
   monnal: {
-    name: 'Estilo Monnal T60', short: 'Monnal T60', sub: 'turbina · cmH₂O', u: 'cmH₂O', inv: 'VCV', niv: 'PSV',
+    name: 'Ventilador de turbina · pantalla táctil', short: 'Turbina táctil', sub: 'turbina · cmH₂O · rueda de control', u: 'cmH₂O', inv: 'VCV', niv: 'PSV',
     knob: 'wheel', // rueda: tocar el mando, girar y pulsar la rueda para validar
     holds: [1, 1],
     modes: { tube: [['VCV', '(A)VCV'], ['PCV', '(A)PCV'], ['APV', 'PRVC'], ['SIMV_V', 'VSIMV'], ['SIMV_P', 'PSIMV'], ['PSV', 'PSV'], ['CPV', 'CPV'], ['CPV_RCE', 'CPV · RCE']], mask: [['CPAP', 'CPAP VNI'], ['PSV', 'PSV VNI'], ['PCV', '(A)PCV VNI']], nasal: [['HFNC', 'Oxigenoterapia AF']] },
@@ -57,7 +57,7 @@ const DEVS = {
     al: { pHigh: 'Ppico alta', pLow: 'Desconexión', vteLow: 'VTe bajo', vteHigh: 'VTe alto', mvLow: 'VMe bajo', mvHigh: 'VMe alto', fHigh: 'FR alta', apnea: 'Apnea', etLow: 'EtCO₂ bajo', etHigh: 'EtCO₂ alto', leak: 'Fuga alta', gas: 'Fallo de O₂: ventila con aire', plim: 'VT objetivo y presión incompatibles', peepHigh: 'PEEP alta' }
   },
   medumat: {
-    name: 'Estilo Medumat Standard²', short: 'Medumat Standard²', sub: 'neumático · mbar', u: 'mbar', inv: 'VCV', niv: 'PSV', pneumatic: true,
+    name: 'Ventilador neumático · tres mandos', short: 'Neumático', sub: 'neumático · mbar · tres mandos', u: 'mbar', inv: 'VCV', niv: 'PSV', pneumatic: true,
     knob: 'three', // tres mandos: izquierdo Vt (o presión), central frecuencia, derecho el resto
     holds: [0, 0],
     modes: { tube: [['VCV', 'IPPV'], ['SIMV_V', 'SIMV + ASB'], ['PCV', 'BiLevel + ASB'], ['APV', 'PRVC + ASB'], ['PSV', 'CPAP + ASB'], ['CPR_M', 'CPR']], mask: [['DEM', 'RSI · Demand'], ['MAN', 'RSI · Manual'], ['VCV', 'IPPV'], ['CPAP', 'CPAP VNI'], ['PSV', 'CPAP + ASB VNI'], ['PCV', 'aPCV VNI'], ['CPR_M', 'CPR']], nasal: [] },
@@ -75,13 +75,13 @@ const DEVS = {
       { id: 'emA', lab: 'Emergencia adulto', note: 'IPPV preajustada', cfg: () => ({ mode: 'VCV', vt: 500, fr: 12, ti: 1.7, tplat: 0, peep: 5, fio2: 100, trigI: 2, pmax: 40 }) },
       { id: 'rsi', lab: 'RSI', note: 'Demand con O₂ 100 %', iface: 'mask', cfg: ibw => ({ mode: 'DEM', peep: 0, fio2: 100, pmax: 40, vt: r50(7 * ibw), ti: 1.5, fr: 12 }) },
       { id: 'rsiippv', lab: 'RSI → IPPV', note: 'tras intubar: IPPV con los datos del RSI', cfg: ibw => ({ mode: 'VCV', vt: r50(7 * ibw), fr: 12, ie: .5, tplat: 0, peep: 5, fio2: 100, trigI: 2, pmax: 40 }) },
-      { id: 'cpr', lab: 'CPR', note: '30:2 con MEDUtrigger o continua a 10/min', cfg: ibw => ({ mode: 'CPR_M', umode: 'CPR_M', fr: 10, ie: .5, peep: 0, fio2: 100, pmax: 60, vt: r50(7 * ibw) }) },
+      { id: 'cpr', lab: 'CPR', note: '30:2 con disparo manual o continua a 10/min', cfg: ibw => ({ mode: 'CPR_M', umode: 'CPR_M', fr: 10, ie: .5, peep: 0, fio2: 100, pmax: 60, vt: r50(7 * ibw) }) },
       { id: 'prev', lab: 'Paciente anterior', cfg: null }
     ],
     al: { pHigh: 'Presión de vía aérea alta', pLow: 'Desconexión / fuga', vteLow: 'Volumen bajo', vteHigh: 'Volumen alto', mvLow: 'Volumen minuto bajo', mvHigh: 'Volumen minuto alto', fHigh: 'Frecuencia alta', apnea: 'Apnea', etLow: 'etCO₂ bajo', etHigh: 'etCO₂ alto', leak: 'Fuga', gas: 'Presión de suministro < 2,7 bar', plim: 'pMax alcanzada', peepHigh: 'PEEP alta' }
   },
   t1: {
-    name: 'Estilo Hamilton T1', short: 'Hamilton T1', sub: 'turbina · cmH₂O', u: 'cmH₂O', inv: 'APV', niv: 'PSV',
+    name: 'Ventilador de turbina compacto', short: 'Turbina compacto', sub: 'turbina · cmH₂O · pulsar y girar', u: 'cmH₂O', inv: 'APV', niv: 'PSV',
     knob: 'pt', // mando de pulsar y girar: tocar el control, girar, confirmar tocando de nuevo o pulsando el mando
     holds: [1, 0],
     modes: { tube: [['APV', 'APVcmv'], ['SIMV_A', 'APVsimv'], ['PCV', 'PCV+'], ['SIMV_P', 'PSIMV+'], ['PSV', 'SPONT'], ['ASV', 'ASV']], mask: [['PSV', 'NIV'], ['PST', 'NIV-ST']], nasal: [['HFNC', 'HiFlowO2']] },
@@ -108,14 +108,14 @@ function r50(x) { return Math.round(x / 50) * 50; }
 const KEYLAB = {
   o2boost: d => d.o2boost ? d.o2boost.lab : 'O₂ 100 %', inhold: () => 'Pausa insp.', exhold: () => 'Pausa esp.', freeze: () => 'Congelar', lock: () => 'Bloqueo',
   silence: d => 'Silenciar ' + (d === DEVS.medumat ? '120 s' : '2 min'), standby: d => d === DEVS.medumat ? 'On / espera' : 'En espera',
-  manual: d => d === DEVS.t1 ? 'Resp. manual · mantén = pausa insp.' : d === DEVS.medumat ? 'MEDUtrigger' : 'Disparo manual', neb: () => 'Nebulizador', menu: () => 'Menú',
+  manual: d => d === DEVS.t1 ? 'Resp. manual · mantén = pausa insp.' : 'Disparo manual', neb: () => 'Nebulizador', menu: () => 'Menú',
   airmix: () => 'Air Mix', o2full: () => '100 % O₂', cpr: () => 'CPR'
 };
 
 /* Monitores-desfibriladores */
 const MONS = {
-  zoll: { name: 'Estilo ZOLL X Series', short: 'ZOLL X Series', energies: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30, 50, 70, 85, 100, 120, 150, 200], def: 150, aed: [120, 150, 200], paceRates: [30, 180], paceMa: [0, 140], paceModes: ['demand', 'fixed'], nibp: [1, 2, 3, 5, 10, 15, 30, 60], cpr: 'Real CPR Help', rainbow: 'SpCO (opción rainbow)' },
-  corpuls: { name: 'Estilo corpuls3', short: 'corpuls3', energies: [2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30, 50, 70, 100, 120, 150, 200], def: 150, aed: [150, 200, 200], paceRates: [30, 150], odMax: 300, paceMa: [0, 140], paceModes: ['demand', 'fixed', 'overdrive'], nibp: [1, 2, 3, 5, 10, 15, 30, 60], cpr: 'feedback de RCP', rainbow: 'SpCO (rainbow)' }
+  zoll: { name: 'Monitor-desfibrilador · teclas 1-2-3 abajo', short: 'Desfibrilador A (azul)', energies: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30, 50, 70, 85, 100, 120, 150, 200], def: 150, aed: [120, 150, 200], paceRates: [30, 180], paceMa: [0, 140], paceModes: ['demand', 'fixed'], nibp: [1, 2, 3, 5, 10, 15, 30, 60], cpr: 'ayuda a la RCP', rainbow: 'SpCO (opción del sensor)' },
+  corpuls: { name: 'Monitor-desfibrilador modular · teclas al lado', short: 'Desfibrilador B (modular)', energies: [2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30, 50, 70, 100, 120, 150, 200], def: 150, aed: [150, 200, 200], paceRates: [30, 150], odMax: 300, paceMa: [0, 140], paceModes: ['demand', 'fixed', 'overdrive'], nibp: [1, 2, 3, 5, 10, 15, 30, 60], cpr: 'feedback de RCP', rainbow: 'SpCO (opción del sensor)' }
 };
 
 root.SIM_DEV = { SPEC, PKEYS, KEYS, DEVS, KEYLAB, MONS };

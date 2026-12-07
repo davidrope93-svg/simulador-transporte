@@ -97,7 +97,7 @@ const UMODES = {
   DEM: () => ({ mode: 'CPAP', peep: 0, fio2: 100 }), MAN: () => ({ mode: 'MAN' }),
   SIMV_V: () => ({ mode: 'SIMV', simvMand: 'VCV' }), SIMV_P: () => ({ mode: 'SIMV', simvMand: 'PCV' }), SIMV_A: () => ({ mode: 'SIMV', simvMand: 'APV' }),
   CPV_RCE: () => ({ mode: 'PCV', rce: true }),
-  CPR_M: c => ratioUI > 0 ? { mode: 'MAN', peep: 0 } : { mode: 'VCV', peep: 0, fr: c.fr || 10, pmax: Math.max(c.pmax || 0, 60) } // Medumat CPR: 30:2 con MEDUtrigger o continuo
+  CPR_M: c => ratioUI > 0 ? { mode: 'MAN', peep: 0 } : { mode: 'VCV', peep: 0, fr: c.fr || 10, pmax: Math.max(c.pmax || 0, 60) } // neumático CPR: 30:2 con disparo manual o continuo
 };
 function toModel(c, dev) {
   const D = DEVS[dev || (S ? S.dev.vent : 'monnal')], m = uMode(c);
@@ -170,8 +170,9 @@ function loadCase(k) {
   $('#zPace').checked = false; $('#zPaceMode').value = 'demand'; paceRateOpts(70); $('#zMode').value = 'manual';
   $('#findings').hidden = true; $('#log').innerHTML = '';
   setLimits(true);
-  renderDrugs(); renderPedKit(); applyDevUI(); applyMonUI();
+  renderDrugs(); renderPedKit(); applyDevUI(); applyMonUI(); colorizeActs(); // v1.39: colores y buscador de acciones
   if (c.norPre) { const pn = $('#pf_nor'); if (pn) pn.value = c.norPre; } // v1.24: noradrenalina ya en marcha al recibir al paciente
+  bombaReset(); // v1.39: la bomba empieza con lo que ya lleva el paciente
   logIt('Caso: ' + c.title + ' · ' + DEVS[dev].short + ' · ' + MONS[$('#monSel').value].short);
   renderCase(); renderVent(); updateUI();
   if (!S.arrest) measurePni(true);
@@ -232,7 +233,7 @@ function onSlow(dtc) {
 }
 function fireEvent(k, txt, scheduled) {
   sim.event(k);
-  if (k === 'pumpNor') { const pn = $('#pf_nor'); if (pn) pn.value = 0; } // v1.24: la jeringa vacía para la perfusión
+  if (k === 'pumpNor') { const pn = $('#pf_nor'); if (pn) { bombaVacia('nor', +pn.value); pn.value = 0; } } // v1.39: la bomba pita con «fin de jeringa» // v1.24: la jeringa vacía para la perfusión
   track.events.push({ k, at: S.clin, fixed: null });
   logIt(scheduled ? (txt || EVLAB[k]) : 'Instructor: ' + EVLAB[k]);
 }
@@ -388,13 +389,13 @@ $('#vkeys').addEventListener('click', e => {
       break;
     case 'manual':
       if (d === DEVS.t1 && performance.now() - manualDown > 700) { sim.inspHold(); logIt('Pausa inspiratoria (tecla mantenida)'); }
-      else { sim.action('manual'); logIt(d === DEVS.medumat ? 'MEDUtrigger: ventilación manual' : 'Respiración manual'); }
+      else { sim.action('manual'); logIt(d === DEVS.medumat ? 'Disparo manual: ventilación manual' : 'Respiración manual'); }
       break;
     case 'neb': b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); logIt(b.getAttribute('aria-pressed') === 'true' ? 'Nebulizador en línea encendido' : 'Nebulizador apagado'); break;
     case 'menu': showModes = !showModes; renderModes(); break;
     case 'airmix': case 'o2full': { const f = k === 'airmix' ? 60 : 100; sim.setCfg(Object.assign({}, S.cfg, { fio2: f })); pend.fio2 = f; logIt(k === 'airmix' ? 'Air Mix activado' : 'O₂ al 100 %'); renderKnobs(); break; }
     case 'cpr':
-      if (uMode(S.cfg) !== 'CPR_M') { cprPrev = Object.assign({}, S.cfg); sim.setCfg(toModel(Object.assign({}, S.cfg, { umode: 'CPR_M', mode: 'CPR_M', fr: 10, peep: 0, fio2: 100 }))); logIt(ratioUI > 0 ? `Modo CPR ${ratioUI}:2: dos ventilaciones con MEDUtrigger en cada pausa; metrónomo a 110/min` : 'Modo CPR continuo: IPPV a 10/min con PEEP 0; metrónomo a 110/min'); }
+      if (uMode(S.cfg) !== 'CPR_M') { cprPrev = Object.assign({}, S.cfg); sim.setCfg(toModel(Object.assign({}, S.cfg, { umode: 'CPR_M', mode: 'CPR_M', fr: 10, peep: 0, fio2: 100 }))); logIt(ratioUI > 0 ? `Modo CPR ${ratioUI}:2: dos ventilaciones con disparo manual en cada pausa; metrónomo a 110/min` : 'Modo CPR continuo: IPPV a 10/min con PEEP 0; metrónomo a 110/min'); }
       else { const pv = cprPrev || { mode: 'VCV', peep: 5, fr: 12 }; sim.setCfg(toModel(Object.assign({}, S.cfg, pv, { umode: pv.umode }))); cprPrev = null; logIt('Sales de CPR'); }
       pend = Object.assign({}, S.cfg); renderVent(); break;
     case 'rce':
@@ -595,7 +596,7 @@ function modeInfoTxt() {
   const c = S.cfg, pu = devOf().u, um = uMode(c);
   if (S.iface === 'o2') return `Paciente con ${O2LAB[c.o2dev]} (FiO₂ real ≈ ${fmt(S.fiEff * 100)} %). El ventilador está en espera.`;
   if (S.standby) return 'Ventilador en espera: no entrega gas.';
-  if (um === 'CPR_M') return S.cpr.ratio > 0 ? `CPR ${S.cpr.ratio}:2: el equipo no ventila solo; pulsa MEDUtrigger dos veces en cada pausa de las compresiones. Metrónomo a 110/min.` : `CPR continuo: IPPV a ${fmt(c.fr)}/min con PEEP 0 y pMax ${fmt(c.pmax)} mbar mientras se comprime sin pausas. Metrónomo a 110/min.`;
+  if (um === 'CPR_M') return S.cpr.ratio > 0 ? `CPR ${S.cpr.ratio}:2: el equipo no ventila solo; pulsa «Disparo manual» dos veces en cada pausa de las compresiones. Metrónomo a 110/min.` : `CPR continuo: IPPV a ${fmt(c.fr)}/min con PEEP 0 y pMax ${fmt(c.pmax)} mbar mientras se comprime sin pausas. Metrónomo a 110/min.`;
   if (c.mode === 'SIMV') return `${modeLabel(um)}: ${fmt(c.fr)} ciclos ${c.simvMand === 'VCV' ? 'de volumen' : c.simvMand === 'APV' ? 'de volumen con presión regulada' : 'de presión'} por minuto, sincronizados con el esfuerzo; entre ellos, respiraciones espontáneas con presión de soporte ${fmt(c.ps)} ${pu}.`;
   if (um === 'CPV_RCE') return 'CPV, fase RCE: ventilación asistida por presión con frecuencia mínima, PEEP y trigger. Vuelve a la fase de compresiones si se pierde el pulso.';
   if (um === 'DEM') return 'RSI · Demand: el paciente respira O₂ al 100 % a demanda, sin presión de soporte. Para preoxigenar.';
@@ -651,6 +652,12 @@ $('#zShock').addEventListener('click', () => {
   logIt(`Descarga ${J} J${sync ? ' sincronizada' : ''}${res}`); if (isAed) monMsg('Descarga administrada. Reanude la RCP.');
   updateDefib();
 });
+// v1.39: teclas físicas del desfibrilador (energía ▲▼, DEA y Manual, marcapasos): mueven los mismos controles que el menú
+const zStepJ = d => { const s = $('#zJ'), i = Math.max(0, Math.min(s.options.length - 1, s.selectedIndex + d)); if (i === s.selectedIndex) return; s.selectedIndex = i; s.dispatchEvent(new Event('change')); logIt('Energía ' + s.value + ' J'); updateDefib(); };
+$('#zkUp').addEventListener('click', () => zStepJ(1)); $('#zkDn').addEventListener('click', () => zStepJ(-1));
+const zSetMode = m => { const s = $('#zMode'); if (s.value === m) return; s.value = m; s.dispatchEvent(new Event('change')); };
+$('#zkAed').addEventListener('click', () => zSetMode('aed')); $('#zkMan').addEventListener('click', () => zSetMode('manual'));
+$('#zkPace').addEventListener('click', () => { const c = $('#zPace'); c.checked = !c.checked; c.dispatchEvent(new Event('change')); updateDefib(); });
 $('#zPads').addEventListener('click', () => { sim.setPads(!S.cpr.ap); if (S.cpr.ap) markUse('act:pads'); logIt(S.cpr.ap ? 'Parches en posición anteroposterior (cambio de vector)' : 'Parches en posición anterolateral'); track.drugs.push([S.clin, S.cpr.ap ? 'Parches anteroposteriores' : 'Parches anterolaterales']); updateDefib(); });
 $('#zSil').addEventListener('click', () => { monSilUntil = S.clin < monSilUntil ? -1 : S.clin + 2; updateDefib(); });
 $('#zMarkBtn').addEventListener('click', () => { logIt('Marcador: ' + $('#zMark').value); track.drugs.push([S.clin, 'Marcador: ' + $('#zMark').value]); });
@@ -658,12 +665,15 @@ function aedEnergy() { const e = MONS[$('#monSel').value].aed; return e[Math.min
 function monMsg(t) { zMsg = t; zMsgUntil = performance.now() + 6000; }
 function updateDefib() {
   const isAed = $('#zMode').value === 'aed', b = $('#zCharge'), s = $('#zShock');
-  $('#zJ').hidden = isAed; $('#zSync').hidden = isAed; $('#zAnalyze').hidden = !isAed; b.hidden = isAed;
+  // v1.39: las teclas físicas no desaparecen: se apagan si no tocan en ese modo (Analizar solo en DEA; energía, Cargar y SINC solo en manual)
+  $('#zJ').hidden = isAed; $('#zSync').disabled = isAed; $('#zkUp').disabled = $('#zkDn').disabled = isAed;
+  $('#zkAed').setAttribute('aria-pressed', isAed); $('#zkMan').setAttribute('aria-pressed', !isAed); $('#zModeTag').textContent = isAed ? 'DEA' : syncOn ? 'Manual · SINC' : 'Manual';
+  $('#zkJ').textContent = (isAed ? aedEnergy() : $('#zJ').value) + ' J'; $('#zkPace').setAttribute('aria-pressed', $('#zPace').checked);
   $('#zSync').setAttribute('aria-pressed', syncOn); $('#zSync').textContent = syncOn ? 'SINC activo' : 'SINC';
-  b.textContent = defib.st === 'charging' ? 'Cargando…' : defib.st === 'ready' ? 'Cargado' : 'Cargar'; b.disabled = defib.st !== 'idle';
+  b.textContent = defib.st === 'charging' ? 'Cargando…' : defib.st === 'ready' ? 'Cargado' : 'Cargar'; b.disabled = isAed || defib.st !== 'idle';
   s.disabled = defib.st !== 'ready'; s.classList.toggle('ready', defib.st === 'ready');
   s.textContent = defib.st === 'ready' ? 'Descarga ' + (isAed ? aedEnergy() : $('#zJ').value) + ' J' : 'Descarga';
-  $('#zAnalyze').disabled = aed.st !== 'idle';
+  $('#zAnalyze').disabled = !isAed || aed.st !== 'idle';
   $('#zPads').setAttribute('aria-pressed', S.cpr.ap ? 'true' : 'false'); $('#zPads').textContent = S.cpr.ap ? 'Parches AP' : 'Parches AL';
   $('#zSil').setAttribute('aria-pressed', S.clin < monSilUntil); $('#zSil').textContent = S.clin < monSilUntil ? 'Silenciado' : 'Silenciar';
   $('#zMsg').textContent = performance.now() < zMsgUntil ? zMsg : '';
@@ -715,7 +725,7 @@ function updateMonitor() {
   const pill = $('#o2Pill'); pill.textContent = o.supply ? 'suministro OK' : 'sin O₂'; pill.className = 'chip ' + (o.supply ? 'ok' : 'off');
   const c = CASES[caseKey];
   for (const k in (c.targets || {})) { const e2 = $('#tg_' + k); if (!e2) continue; const v0 = TGT[k].get(), rg = c.targets[k], v = v0 == null || TGT[k].fmt ? v0 : +(+v0).toFixed(TGT[k].d); e2.className = 'chip ' + (v == null || !isFinite(v) ? '' : (v >= rg[0] && v <= rg[1]) ? 'ok' : 'off'); }
-  const s = Math.round(S.clin * 60); $('#clock').textContent = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(x => String(x).padStart(2, '0')).join(':');
+  $('#clock').textContent = SIM_CRONO.clockText(S.clin); // v1.39: cronómetro grande (MM:SS; H:MM:SS pasada la hora)
   drawSpark();
   return a;
 }
@@ -978,7 +988,7 @@ function readingsMain(out) {
   const pn = isPed() ? VMI.pedNorms(S.age || 0) : null;
   if (!S.arrest && isPed() && S.fc < 60 && (S.tas < pn.tasMin || S.spo2 < .9)) out.push(['bad', 'Bradicardia con mala perfusión', `FC ${fmt(S.fc)} lpm: en el niño es una parada inminente.`, 'Ventila con O₂ al 100 %; si sigue por debajo de 60 con mala perfusión, compresiones 15:2 y adrenalina 10 mcg/kg.']);
   if (!S.arrest && isPed() && tube && !ventOffNow() && c.mode !== 'PSV' && (c.fr < pn.vfr[0] - 4 || c.fr > pn.vfr[1] + 8)) out.push(['warn', 'FR para la edad', `FR ${fmt(c.fr)} rpm.`, `A esta edad, ${pn.vfr[0]}–${pn.vfr[1]} rpm; ajústala después por la EtCO₂.`]);
-  if (!S.arrest && isPed() && tube && S.dev.vent === 'medumat' && c.mode === 'VCV' && peso < 15) out.push(['warn', 'Vt pequeño en el Medumat', 'El Vt se ajusta de 50 en 50 mL.', 'En el niño pequeño, ventila por presión (PCV) y vigila el Vt espirado.']);
+  if (!S.arrest && isPed() && tube && S.dev.vent === 'medumat' && c.mode === 'VCV' && peso < 15) out.push(['warn', 'Vt pequeño en el neumático', 'El Vt se ajusta de 50 en 50 mL.', 'En el niño pequeño, ventila por presión (PCV) y vigila el Vt espirado.']);
   if (!S.arrest && isPed() && !tube && M.effN >= 2 && M.effRR > pn.fr[1] * 1.3) out.push(['warn', 'Taquipnea con trabajo respiratorio', `FR ${fmt(M.effRR)} rpm (normal a esta edad: ${pn.fr[0]}–${pn.fr[1]}).`, ifc === 'nasal' ? 'Alto flujo a 2 L/kg/min; si no mejora en 1 h, CPAP o intubación.' : `Alto flujo a 2 L/kg/min (${fmt(Math.min(60, 2 * peso))} L/min) o VMNI.`]);
   if (!S.arrest && S.tire && S.iface !== 'tube') { const used = k => track.used && track.used.has(k), nSalb = track.drugs.filter(d => /Salbutamol/.test(d[1])).length; // v1.13: asma pediátrica
     if (S.weak > .3) out.push(['bad', 'Agotamiento: parada inminente', `PaCO₂ ≈ ${fmt(S.pco2)} mmHg${S.bs > 1.6 ? ', tórax casi silente' : ''}, somnoliento.`, 'O₂ al 100 %, adrenalina IM 10 mcg/kg si apenas entra aire, magnesio IV y prepara la intubación (ketamina, FR baja y espiración larga). La PaCO₂ «normal» en un asmático que trabaja así es mala señal.']);
@@ -1363,7 +1373,7 @@ function drawLoops(dpr, Wc) {
 /* ---------- dibujo del monitor: motor de latidos ---------- */
 const zcv = $('#zcv'), zctx = zcv.getContext('2d');
 let ZC = {};
-function refreshZC() { const zs = getComputedStyle($('#zoll')); ZC = { e: zs.getPropertyValue('--z-ecg').trim(), p: zs.getPropertyValue('--z-spo').trim(), c: zs.getPropertyValue('--z-co2').trim(), mut: zs.getPropertyValue('--z-mut').trim(), line: zs.getPropertyValue('--z-line').trim(), bg: zs.getPropertyValue('--z-bg').trim() }; }
+function refreshZC() { const zs = getComputedStyle($('#zoll')); ZC = { e: zs.getPropertyValue('--z-ecg').trim(), p: zs.getPropertyValue('--z-spo').trim(), c: zs.getPropertyValue('--z-co2').trim(), mut: zs.getPropertyValue('--z-mut').trim(), line: zs.getPropertyValue('--z-line').trim(), bg: zs.getPropertyValue('--z-bg').trim(), mk: zs.getPropertyValue('--z-mk').trim() }; }
 refreshZC();
 const G = (x, m, s) => Math.exp(-((x - m) * (x - m)) / (2 * s * s));
 const EK = {
@@ -1435,7 +1445,7 @@ function drawZoll() {
     zctx.font = '10px "JetBrains Mono", monospace'; zctx.fillStyle = c.col; zctx.textAlign = 'left'; zctx.fillText(c.lab, 6, y0 + 9);
     const b = zb[c.k];
     sg.forEach(([a, e]) => { if (e - a < 2) return; zctx.beginPath(); for (let i = a; i < e; i++) { const X = xOf(i), Y = yOf(b[i]); i === a ? zctx.moveTo(X, Y) : zctx.lineTo(X, Y); } zctx.strokeStyle = c.col; zctx.lineWidth = 1.6; zctx.stroke(); });
-    if (ci === 0) sg.forEach(([a, e]) => { for (let i = a; i < e; i++) { if (!zb.mk[i]) continue; const X = xOf(i); zctx.fillStyle = '#ffffff'; zctx.beginPath(); zctx.moveTo(X - 4, y0 + 12); zctx.lineTo(X + 4, y0 + 12); zctx.lineTo(X, y0 + 18); zctx.closePath(); zctx.fill(); } });
+    if (ci === 0) sg.forEach(([a, e]) => { for (let i = a; i < e; i++) { if (!zb.mk[i]) continue; const X = xOf(i); zctx.fillStyle = ZC.mk || '#ffffff'; zctx.beginPath(); zctx.moveTo(X - 4, y0 + 12); zctx.lineTo(X + 4, y0 + 12); zctx.lineTo(X, y0 + 18); zctx.closePath(); zctx.fill(); } });
     if (ci < ch.length - 1) { zctx.strokeStyle = ZC.line; zctx.beginPath(); zctx.moveTo(0, (ci + 1) * chH + .5); zctx.lineTo(Wd, (ci + 1) * chH + .5); zctx.stroke(); }
   });
 }
@@ -1456,8 +1466,9 @@ function drawSpark() {
 
 /* ---------- bucle ---------- */
 const GROUP_SPEED = { 'Parada': 1, 'Arritmias': 5 };
-function setSpeed(v) { scale = v; if (sim) sim.setScale(v); $$('#speedSeg button').forEach(o => o.setAttribute('aria-pressed', +o.dataset.s === v ? 'true' : 'false')); }
-function setPauseBtn() { const b = $('#pauseBtn'); b.textContent = paused ? 'Seguir' : 'Pausa'; b.setAttribute('aria-pressed', paused); }
+function setSpeed(v) { scale = v; if (sim) sim.setScale(v); $$('#speedSeg button').forEach(o => o.setAttribute('aria-pressed', +o.dataset.s === v ? 'true' : 'false')); cronoHint(); }
+function setPauseBtn() { const b = $('#pauseBtn'); b.textContent = paused ? '▶ Seguir' : '⏸ Pausa'; b.setAttribute('aria-pressed', paused); $('#crono').classList.toggle('paused', !!paused); cronoHint(); }
+function cronoHint() { $('#cronoHint').textContent = SIM_CRONO.speedHint(scale, paused); }
 function updateUI() {
   M = sim.monitor();
   const key = S.dev.vent + S.iface + S.cfg.mode + (S.standby ? 's' : '');
@@ -1467,6 +1478,7 @@ function updateUI() {
   updateTiles(); const va = ventAlarms(), ma = updateMonitor(); readings(); updateButtons(); updateDefib(); updateKeys(); alarmSound(va, ma);
   $('#modeInfo').textContent = modeInfoTxt();
   if ($('#truthBox').open) renderTruth();
+  bombaSync(); // v1.39
 }
 let lastEv = 0, lastIe = 0, lastHit = 0, lastTick = 0;
 function frame(now) {
@@ -1502,6 +1514,8 @@ function frame(now) {
 
 /*TEACH*/
 /*GUIDE*/
+/*ACCIONES*/
+/*BOMBA*/
 /*TUTOR*/
 /*LIBRARY*/
 /*CUENTA_APP*/
@@ -1519,6 +1533,12 @@ $('#monSel').addEventListener('change', e => { applyMonUI(); updateDefib(); logI
 $('#resetBtn').addEventListener('click', () => loadCase(caseKey));
 $('#pauseBtn').addEventListener('click', () => { paused = !paused; setPauseBtn(); });
 $('#speedSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setSpeed(+b.dataset.s); });
+// v1.39: P para pausar y seguir; + y − para cambiar la velocidad (fuera de los campos de texto y con el inicio cerrado)
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || homeOn || INSTR || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || '') || e.target.isContentEditable || document.querySelector('.modal:not([hidden])')) return;
+  if (e.key === 'p' || e.key === 'P') { e.preventDefault(); $('#pauseBtn').click(); }
+  else if (e.key === '+' || e.key === '-' || e.key === '−') { e.preventDefault(); const v = SIM_CRONO.stepSpeed(scale, e.key === '+' ? 1 : -1); if (v !== scale) { setSpeed(v); logIt('Velocidad ×' + v); } }
+});
 $('#truthBox').addEventListener('toggle', () => { if ($('#truthBox').open) renderTruth(); });
 window.__sim = () => ({ sim, S, M, track, pend, lim, exam, LINK, tut, tutSteps, tutWhere });
 if (INSTR) startInstructor();
